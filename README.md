@@ -8,8 +8,10 @@ While the protocol is very simple in theory, there are some common pitfalls - in
 
 ## Installation
 
+This package ships as ESM. Node.js users need version 22.12.0 or later.
+
 ```bash
-npm install --save eventsource-encoder
+npm install eventsource-encoder
 ```
 
 ## Usage

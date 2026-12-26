@@ -1,65 +1,82 @@
 name: Test
+
 on:
   push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  testNode:
-    name: 'Test: Node.js ${{ matrix.node-version }}'
-    timeout-minutes: 15
+  check:
+    name: Check and build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:format
+      - run: pnpm lint
+      - run: pnpm check:types
+      - run: pnpm build
+      - name: Check the built package on the minimum Node.js version
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.12.0'
+      - run: node --input-type=module -e "import {encode, encodeComment, encodeData} from 'eventsource-encoder'"
+
+  testNode:
+    name: Test on Node.js ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
-        node-version: ['18.x', '20.x', '22.x', '24.x']
+        node-version: ['22.12.0', '24.x', '26.x']
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Cache node modules
-        id: cache-node-modules
-        uses: actions/cache@v5
-        env:
-          cache-name: cache-node-modules
+      - uses: pnpm/action-setup@v6
         with:
-          path: '**/node_modules'
-          key: ${{ runner.os }}-modules-${{ env.cache-name }}-node-${{ matrix.node-version }}-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-modules-${{ env.cache-name }}--node-${{ matrix.node-version }}-
-            ${{ runner.os }}-modules-${{ env.cache-name }}
-            ${{ runner.os }}-modules-
-            ${{ runner.os }}-
-      - name: Install dependencies
-        if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: npm ci
-      - name: Run tests
-        run: npm run test:node
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
 
   testDeno:
-    name: 'Test: Deno'
-    timeout-minutes: 15
+    name: Test on Deno
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-          cache: true
-      - name: Install dependencies
-        run: deno install
-      - name: Run tests
-        run: npm run test:deno
+      - run: pnpm install --frozen-lockfile
+      # Vite checks /proc/sys/fs/binfmt_misc/WSLInterop on Linux, which Deno restricts even with --allow-read.
+      - run: pnpm test:deno
 
   testBun:
-    name: 'Test: Bun'
-    timeout-minutes: 15
+    name: Test on Bun
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-      - name: Install Dependencies
-        run: bun install
-      - name: Run tests
-        run: npm run test:bun
+      - run: bun test

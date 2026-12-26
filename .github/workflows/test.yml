@@ -57,6 +57,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -67,6 +69,7 @@ jobs:
         with:
           deno-version: v2.x
       - run: pnpm install --frozen-lockfile
+      # Vite checks /proc/sys/fs/binfmt_misc/WSLInterop on Linux, which Deno restricts even with --allow-read.
       - run: pnpm test:deno
 
   testBun:

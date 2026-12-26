@@ -43,7 +43,7 @@
     "prepublishOnly": "pnpm build",
     "test": "vitest run",
     "test:bun": "bun test",
-    "test:deno": "deno run --allow-write --allow-net --allow-run --allow-sys --allow-ffi --allow-env --allow-read ./node_modules/vitest/vitest.mjs run"
+    "test:deno": "deno run --allow-all ./node_modules/vitest/vitest.mjs run"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",

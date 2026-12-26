@@ -4,12 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      release:
-        description: Publish the version on main to npm
-        required: true
-        default: false
-        type: boolean
 
 permissions: {}
 
@@ -18,10 +12,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  version:
-    name: Create or update the version PR
-    if: github.event_name == 'push'
+  prepare:
+    name: Check for releases
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.changesets.outputs.mode }}
     permissions:
       contents: write
       pull-requests: write
@@ -35,19 +31,26 @@ jobs:
           node-version: 24
       - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action@v2
+
+      - uses: changesets/action/select-mode@v2.2.0
+        id: changesets
+
+      - name: Create or update the version PR
+        if: steps.changesets.outputs.mode == 'version'
+        uses: changesets/action/version@v2.2.0
         with:
-          version-script: pnpm changeset version
+          script: pnpm changeset version
           commit-message: 'chore: version packages'
           pr-title: 'chore: version packages'
 
   publish:
     name: Publish to npm
-    if: inputs.release && github.ref == 'refs/heads/main'
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      id-token: write
+      id-token: write # npm trusted publishing and provenance
     steps:
       - uses: actions/checkout@v7
         with:
@@ -61,8 +64,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm build
-      - uses: changesets/action/publish@v2
+
+      - uses: changesets/action/publish@v2.2.0
         with:
           script: pnpm changeset publish
+          create-github-releases: true
         env:
           NPM_CONFIG_PROVENANCE: true

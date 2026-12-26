@@ -1,59 +1,68 @@
 name: Release
 
-# Workflow name based on selected inputs.
-# Fallback to default GitHub naming when expression evaluates to empty string
-run-name: >-
-  ${{
-    inputs.release && 'Release ➤ Publish to NPM' ||
-    ''
-  }}
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       release:
-        description: 'Publish new release'
+        description: Publish the version on main to npm
         required: true
         default: false
         type: boolean
 
+permissions: {}
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  release:
-    # only run if opt-in during workflow_dispatch
-    name: 'Release: Publish to NPM'
-    if: always() && github.event.inputs.release == 'true'
+  version:
+    name: Create or update the version PR
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
-      # Required for npm trusted publishing via OIDC
-      id-token: write
-      # Required for semantic-release to push tags and create GitHub releases
       contents: write
-      issues: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
-          # Need to fetch entire commit history to
-          # analyze every commit since last release
           fetch-depth: 0
-      - uses: actions/setup-node@v6
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
-          node-version: lts/*
-          cache: npm
-          registry-url: 'https://registry.npmjs.org'
-      # npm trusted publishing requires npm >= 11.5.1
-      - run: npm install -g npm@latest
-      - run: npm ci
-        # Branches that will release new versions are defined in .releaserc.json
-      - run: npx semantic-release
-        # Don't allow interrupting the release step if the job is cancelled, as it can lead to an inconsistent state
-        # e.g. git tags were pushed but it exited before `npm publish`
-        if: always()
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - uses: changesets/action@v2
+        with:
+          version-script: pnpm changeset version
+          commit-message: 'chore: version packages'
+          pr-title: 'chore: version packages'
+
+  publish:
+    name: Publish to npm
+    if: inputs.release && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - uses: changesets/action/publish@v2
+        with:
+          script: pnpm changeset publish
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: true

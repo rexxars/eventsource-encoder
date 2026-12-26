@@ -42,10 +42,11 @@ jspm_packages
 # VS Code settings
 .vscode
 
-# Non-npm lockfiles
+# Other package managers
 yarn.lock
 deno.lock
-pnpm-lock.yaml
+bun.lock
+package-lock.json
 
 # Cache
 .cache

@@ -1,6 +1,5 @@
-import type {EventSourceChunk, EventSourceMessage} from './types'
-
-const NEWLINES_RE = /(\r\n|\r|\n)/g
+import {NEWLINES_RE} from './constants.ts'
+import type {EventSourceChunk, EventSourceMessage} from './types.ts'
 
 /**
  * Encode an EventSource message or comment

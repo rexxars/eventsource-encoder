@@ -2,98 +2,68 @@
   "name": "eventsource-encoder",
   "version": "1.0.2",
   "description": "Encodes events as well-formed EventSource/Server Sent Event (SSE) messages",
-  "sideEffects": false,
+  "keywords": [
+    "eventsource",
+    "server-sent-events",
+    "sse"
+  ],
+  "homepage": "https://github.com/rexxars/eventsource-encoder#readme",
+  "bugs": {
+    "url": "https://github.com/rexxars/eventsource-encoder/issues"
+  },
+  "license": "MIT",
+  "author": "Espen Hovlandsdal <espen@hovlandsdal.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/rexxars/eventsource-encoder.git"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
   "type": "module",
-  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "source": "./src/index.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs",
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
-  "engines": {
-    "node": ">=18.0.0"
+  "scripts": {
+    "build": "tsdown",
+    "check:types": "tsc --noEmit",
+    "check:format": "oxfmt --check",
+    "format": "oxfmt",
+    "lint": "oxlint",
+    "prepublishOnly": "pnpm build",
+    "test": "vitest run",
+    "test:bun": "bun test",
+    "test:deno": "deno run --allow-write --allow-net --allow-run --allow-sys --allow-ffi --allow-env --allow-read ./node_modules/vitest/vitest.mjs run"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@types/node": "^22.12.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "browserslist": [
-    "node >= 18",
+    "node >= 22.12",
     "chrome >= 71",
     "safari >= 14.1",
     "firefox >= 105",
     "edge >= 79"
   ],
-  "files": [
-    "dist",
-    "src"
-  ],
-  "scripts": {
-    "build": "pkg-utils build && pkg-utils --strict",
-    "clean": "rimraf dist coverage",
-    "lint": "eslint . && tsc --noEmit",
-    "posttest": "npm run lint",
-    "prebuild": "npm run clean",
-    "prepublishOnly": "npm run build",
-    "test": "npm run test:node",
-    "test:bun": "bun test",
-    "test:deno": "deno run --allow-write --allow-net --allow-run --allow-sys --allow-ffi --allow-env --allow-read npm:vitest",
-    "test:node": "vitest --reporter=verbose"
+  "engines": {
+    "node": ">=22.12.0"
   },
-  "author": "Espen Hovlandsdal <espen@hovlandsdal.com>",
-  "keywords": [
-    "sse",
-    "eventsource",
-    "server-sent-events"
-  ],
-  "devDependencies": {
-    "@sanity/pkg-utils": "^7.0.4",
-    "@sanity/semantic-release-preset": "^6.0.0",
-    "@types/node": "^20.0.0",
-    "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0",
-    "eslint": "^8.51.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-config-sanity": "^7.1.4",
-    "prettier": "^3.5.0",
-    "rimraf": "^6.0.1",
-    "rollup-plugin-visualizer": "^5.14.0",
-    "semantic-release": "^25.0.3",
-    "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
-  },
-  "homepage": "https://github.com/rexxars/eventsource-encoder#readme",
-  "bugs": {
-    "url": "https://github.com/rexxars/eventsource-encoder/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+ssh://git@github.com/rexxars/eventsource-encoder.git"
-  },
-  "license": "MIT",
-  "prettier": {
-    "bracketSpacing": false,
-    "printWidth": 100,
-    "semi": false,
-    "singleQuote": true
-  },
-  "eslintConfig": {
-    "parserOptions": {
-      "ecmaFeatures": {
-        "modules": true
-      },
-      "ecmaVersion": 9,
-      "sourceType": "module"
-    },
-    "extends": [
-      "sanity",
-      "sanity/typescript",
-      "prettier"
-    ],
-    "ignorePatterns": [
-      "lib/**/"
-    ]
-  }
+  "packageManager": "pnpm@10.34.10"
 }

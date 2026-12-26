@@ -2,6 +2,12 @@
 
 # 📓 Changelog
 
+## 2.0.0
+
+### Major Changes
+
+- 169873e: Ship a single ES module and require Node.js 22.12.0 or later. The separate CommonJS build has been removed. Use named imports such as `import {encode} from 'eventsource-encoder'`. The encoding API is unchanged.
+
 ## 1.0.2
 
 [2026-04-27](https://github.com/rexxars/eventsource-encoder/compare/v1.0.1...v1.0.2)

@@ -1,6 +1,6 @@
 # eventsource-encoder
 
-[![npm version](https://img.shields.io/npm/v/eventsource-encoder.svg?style=flat-square)](https://www.npmjs.com/package/eventsource-encoder)[![npm bundle size](https://img.shields.io/bundlephobia/minzip/eventsource-encoder?style=flat-square)](https://bundlephobia.com/result?p=eventsource-encoder)[![npm weekly downloads](https://img.shields.io/npm/dw/eventsource-encoder.svg?style=flat-square)](https://www.npmjs.com/package/eventsource-encoder)
+[![npm version](https://npmx.dev/api/registry/badge/version/eventsource-encoder?color=69E3EE)](https://npmx.dev/package/eventsource-encoder) [![Minified + gzip bundle size](https://badge.monster/badge/bundle-gzip/eventsource-encoder?color=00C16A)](https://badge.monster/?package=eventsource-encoder) [![npm weekly downloads](https://npmx.dev/api/registry/badge/downloads-week/eventsource-encoder)](https://npmx.dev/package/eventsource-encoder)
 
 An encoding utility package for [server-sent events/eventsource](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events).
 

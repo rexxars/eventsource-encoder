@@ -8,4 +8,6 @@ Run `pnpm install --frozen-lockfile`, then `pnpm test`, `pnpm lint`, `pnpm check
 
 Run `pnpm changeset` for user-facing changes. Describe the impact on consumers and include migration instructions for breaking changes.
 
-Review and merge the version PR that Changesets opens on `main`. To publish that version, run the **Release** workflow on `main` with **Publish the version on main to npm** selected.
+Review and merge the version PR that Changesets opens on `main`. The **Release** workflow then runs the tests, builds the package, publishes it to npm with provenance, and creates a GitHub release.
+
+To retry, run **Release** manually on `main`. Changesets skips versions already published to npm.
